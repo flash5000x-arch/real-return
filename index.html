@@ -405,7 +405,7 @@
       async function save() {
         const c = cur();
         if (!c || SHARE) return;
-        const { id, token, messages, ...d } = c;
+        const { id, token, share_enabled, messages, ...d } = c;
         const { error } = await sb
           .from("cases")
           .update({ data: d })
@@ -584,7 +584,13 @@
             toast("新增失敗：" + error.message);
             return;
           }
-          const c = { ...d, id: data.id, token: data.token, messages: [] };
+          const c = {
+            ...d,
+            id: data.id,
+            token: data.token,
+            share_enabled: true,
+            messages: [],
+          };
           S.cases.push(c);
           S.cur = c.id;
           render();
@@ -819,6 +825,9 @@
     <h2>${OWNER ? `${esc(c.owner)}，您好！以下是目前的銷售情況` : "物件基本資訊"}
       <span class="edit"><button class="btn acc sm" onclick="copyLink()">複製屋主網址</button> <button class="btn ghost sm" onclick="editCase()">編輯</button> <button class="btn del sm" onclick="delCase()">刪除案件</button></span></h2>
     <div class="grid">${kv("物件地址", c.addr)}${kv("開價", c.price + " 萬元")}${kv("坪數", c.ping !== "" && c.ping != null ? c.ping + " 坪" : "")}${kv("屋齡", c.age !== "" && c.age != null ? c.age + " 年" : "")}${kv("樓層", c.floor)}${kv("委託期間", c.period)}${kv("屋主", c.owner)}</div>
+    <div class="edit mut" style="margin-top:12px">屋主網址：<b style="color:${c.share_enabled ? "#1e8a5a" : "#c0392b"}">${c.share_enabled ? "已啟用" : "已停用"}</b>
+      <button class="btn ghost sm" onclick="toggleShare()">${c.share_enabled ? "停用網址" : "啟用網址"}</button>
+      <button class="btn ghost sm" onclick="regenLink()">重新產生網址</button></div>
   </section>
 
   <section>
@@ -918,7 +927,57 @@
       }
 
       /* ===== 雲端：登入、讀取、屋主專屬網址 ===== */
+      async function toggleShare() {
+        const c = cur(),
+          v = !c.share_enabled;
+        if (
+          !v &&
+          !confirm("停用後，屋主手上的網址會立刻打不開，確定要停用嗎？")
+        )
+          return;
+        const { error } = await sb
+          .from("cases")
+          .update({ share_enabled: v })
+          .eq("id", c.id);
+        if (error) {
+          toast("操作失敗：" + error.message);
+          return;
+        }
+        c.share_enabled = v;
+        render();
+        toast(v ? "屋主網址已啟用" : "屋主網址已停用");
+      }
+      async function regenLink() {
+        const c = cur();
+        if (
+          !confirm(
+            "重新產生後，舊的屋主網址會立刻失效，要把新網址再傳給屋主，確定嗎？",
+          )
+        )
+          return;
+        const b = new Uint8Array(32);
+        crypto.getRandomValues(b);
+        const token = [...b]
+          .map((x) => x.toString(16).padStart(2, "0"))
+          .join("");
+        const { error } = await sb
+          .from("cases")
+          .update({ token, share_enabled: true })
+          .eq("id", c.id);
+        if (error) {
+          toast("操作失敗：" + error.message);
+          return;
+        }
+        c.token = token;
+        c.share_enabled = true;
+        render();
+        toast("已重新產生，請重新複製屋主網址");
+      }
       function copyLink() {
+        if (!cur().share_enabled) {
+          toast("屋主網址目前停用中，請先按「啟用網址」");
+          return;
+        }
         const u = location.href.split("#")[0] + "#s=" + cur().token;
         if (navigator.clipboard)
           navigator.clipboard.writeText(u).then(
@@ -930,7 +989,7 @@
       async function loadCases() {
         const { data: cs, error } = await sb
           .from("cases")
-          .select("id,token,data")
+          .select("id,token,share_enabled,data")
           .order("created_at");
         if (error) {
           toast("讀取失敗：" + error.message);
@@ -949,6 +1008,7 @@
           ...r.data,
           id: r.id,
           token: r.token,
+          share_enabled: r.share_enabled !== false,
           messages: (ms || [])
             .filter((m) => m.case_id === r.id)
             .map((m) => ({

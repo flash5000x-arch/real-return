@@ -329,6 +329,16 @@
       .about p {
         margin: 0 0 10px;
       }
+      .legal {
+        max-height: 60vh;
+        overflow: auto;
+        font-size: 14px;
+        line-height: 1.7;
+        padding-right: 6px;
+      }
+      .legal p {
+        margin: 0 0 10px;
+      }
       .linkbtn {
         background: none;
         border: 0;
@@ -380,6 +390,8 @@
       </div>
       <div id="foot"></div>
       <button class="linkbtn" onclick="showAbout()">關於本站</button>
+      <button class="linkbtn" onclick="showLegal('tos')">服務條款</button>
+      <button class="linkbtn" onclick="showLegal('privacy')">隱私權政策</button>
       <div class="mut">
         © 2026 資管系房仲　版權所有，未經授權不得轉載或重製。
       </div>
@@ -1142,6 +1154,51 @@
         };
         $("#dlg").showModal();
       }
+      /* ===== 服務條款與隱私權政策 ===== */
+      const LEGAL = {
+        tos: {
+          t: "服務條款",
+          h: `<p class="mut">最後更新：2026 年 12 月 6 日</p>
+<p><b>一、服務說明</b><br>「房仲委託案件回報系統」（以下稱本站）由資管系房仲營運，提供房仲記錄委託案件的銷售進度，並透過專屬網址向屋主回報。</p>
+<p><b>二、帳號與安全</b><br>房仲須以真實有效的 Email 註冊，並自行妥善保管密碼。帳號下的一切操作，視為本人所為。</p>
+<p><b>三、使用規範</b><br>1. 買方資料請以代號（如 A01）登錄，不得填寫買方的真實姓名、電話、身分證字號等個人資料。<br>2. 提供屋主專屬網址前，請先取得屋主同意。<br>3. 不得上傳違法、不實、侵害他人權利的內容，也不得干擾或破壞本站運作。</p>
+<p><b>四、屋主專屬網址</b><br>任何取得網址的人都能檢視該案件內容與房仲名片。請妥善傳送網址，若有外流疑慮，可在案件頁面停用或重新產生網址。</p>
+<p><b>五、內容責任</b><br>房仲須對輸入內容的正確性與合法性負責。本站僅提供記錄與呈現工具，不保證任何銷售成果。</p>
+<p><b>六、服務變更與資料備份</b><br>本站可能因維護、升級或不可抗力而調整或暫停服務。重要資料請自行保留備份。</p>
+<p><b>七、智慧財產權</b><br>本站的程式、設計與介面，著作權屬資管系房仲。房仲輸入的內容，權利仍屬房仲或原權利人所有。</p>
+<p><b>八、免責聲明</b><br>在法律允許的範圍內，因使用或無法使用本站所造成的間接損失，本站不負賠償責任。</p>
+<p><b>九、條款修改</b><br>本站得隨時修改本條款，修改後的內容公布於本站，繼續使用即視為同意。</p>
+<p><b>十、準據法</b><br>本條款以中華民國法律為準據法。如有疑問，請撥服務專線 0976566060。</p>`,
+        },
+        privacy: {
+          t: "隱私權政策",
+          h: `<p class="mut">最後更新：2026 年 12 月 6 日</p>
+<p><b>一、蒐集的資料</b><br>1. 房仲帳號：Email、密碼（加密處理，本站無法看到密碼原文）。<br>2. 房仲自願提供的名片資料：姓名、公司名稱、經紀業名稱、聯絡電話、LINE、形象照。<br>3. 案件資料：屋主稱呼、物件資訊、廣告成效、買方看屋紀錄（代號）、買方意見回饋。<br>4. 屋主留言：屋主透過專屬網址送出的留言內容。</p>
+<p><b>二、蒐集目的與使用方式</b><br>用於提供本站服務、帳號管理、向屋主回報銷售情況，以及客服聯繫，不會用於其他目的。</p>
+<p><b>三、資料保存與地區</b><br>資料儲存在雲端服務供應商的伺服器，可能位於台灣以外地區。保存期間為帳號存續期間，案件刪除後，該案件資料即一併刪除。</p>
+<p><b>四、資料提供對象</b><br>取得屋主專屬網址的人，可以看到該案件內容與房仲名片。除法律要求外，本站不會把資料提供給無關的第三人。</p>
+<p><b>五、你的權利</b><br>依個人資料保護法，你可以請求查詢、閱覽、複製、補充或更正、停止蒐集處理利用，或刪除你的個人資料。請撥服務專線 0976566060 聯繫。</p>
+<p><b>六、資料安全</b><br>本站以資料庫權限控管、加密連線等方式保護資料，但網路傳輸無法保證百分之百安全。</p>
+<p><b>七、瀏覽器儲存</b><br>本站在你的瀏覽器儲存登入狀態，以便你下次進入時不必重新登入。</p>
+<p><b>八、政策修改</b><br>本政策修改後會公布於本站。</p>`,
+        },
+      };
+      function showLegal(k) {
+        const L = LEGAL[k],
+          d = $("#dlg");
+        $("#dform").onsubmit = (e) => e.preventDefault();
+        $("#dform").innerHTML =
+          `<h3>${L.t}</h3><div class="legal">${L.h}</div><div class="row" style="margin-top:12px"><button type="button" class="btn" onclick="$('#dlg').close()">關閉</button></div>`;
+        d.style.width = "min(640px,94vw)";
+        d.addEventListener(
+          "close",
+          () => {
+            d.style.width = "";
+          },
+          { once: true },
+        );
+        d.showModal();
+      }
       function aboutHTML(card) {
         const body = `<p>這是專為房仲夥伴設計、用來向屋主回報銷售狀況的系統。房仲在簽約時，就可以開通一個專頁，把廣告情況、買方紀錄等資料輸入網頁，再把右上角「複製屋主網址」的連結傳給屋主。</p>
   <p>屋主點擊連結開啟網頁，就能掌握銷售的狀況，而且屋主有什麼回應，也可以即時回饋給房仲。</p>
@@ -1162,6 +1219,7 @@
         $("#app").innerHTML = `<section class="auth"><h2>房仲登入／註冊</h2>
   <label>Email<input id="em" type="email" autocomplete="email"></label>
   <label>密碼（至少 6 碼）<input id="pw" type="password" autocomplete="current-password"></label>
+  <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px"><input type="checkbox" id="agree" style="width:auto;margin-top:6px"><span>註冊即表示我已閱讀並同意<a href="javascript:void(0)" onclick="showLegal('tos')">服務條款</a>與<a href="javascript:void(0)" onclick="showLegal('privacy')">隱私權政策</a></span></label>
   <p class="err" id="aerr">${esc(msg || "")}</p>
   <div class="row" style="justify-content:flex-start"><button class="btn" onclick="auth('in')">登入</button><button class="btn ghost" onclick="auth('up')">註冊新帳號</button></div></section>${aboutHTML(true)}`;
       }
@@ -1172,10 +1230,23 @@
           $("#aerr").textContent = "請輸入 Email 與至少 6 碼的密碼";
           return;
         }
+        if (k === "up" && !$("#agree").checked) {
+          $("#aerr").textContent = "請先勾選同意服務條款與隱私權政策";
+          return;
+        }
         const r =
           k === "in"
             ? await sb.auth.signInWithPassword({ email, password })
-            : await sb.auth.signUp({ email, password });
+            : await sb.auth.signUp({
+                email,
+                password,
+                options: {
+                  data: {
+                    agreed_terms_at: new Date().toISOString(),
+                    terms_version: "2026-12-06",
+                  },
+                },
+              });
         if (r.error) {
           $("#aerr").textContent = r.error.message;
           return;

@@ -294,6 +294,25 @@
         max-width: 380px;
         margin: 30px auto;
       }
+      .about {
+        max-width: 560px;
+        margin: 0 auto 16px;
+      }
+      .about h2 {
+        margin-bottom: 10px;
+      }
+      .about p {
+        margin: 0 0 10px;
+      }
+      .linkbtn {
+        background: none;
+        border: 0;
+        color: var(--navy2);
+        text-decoration: underline;
+        cursor: pointer;
+        font: inherit;
+        padding: 8px;
+      }
       .auth label {
         display: block;
         margin-bottom: 8px;
@@ -334,6 +353,7 @@
         <button class="btn ghost sm" onclick="sb.auth.signOut()">登出</button>
       </div>
       <div id="foot"></div>
+      <button class="linkbtn" onclick="showAbout()">關於本站</button>
     </footer>
 
     <dialog id="dlg"><form id="dform"></form></dialog>
@@ -918,13 +938,28 @@
         S = { cases: [c], cur: "shared" };
         render();
       }
+      function aboutHTML(card) {
+        const body = `<p>這是專為房仲夥伴設計、用來向屋主回報銷售狀況的系統。房仲在簽約時，就可以開通一個專頁，把廣告情況、買方紀錄等資料輸入網頁，再把右上角「複製屋主網址」的連結傳給屋主。</p>
+  <p>屋主點擊連結開啟網頁，就能掌握銷售的狀況，而且屋主有什麼回應，也可以即時回饋給房仲。</p>
+  <p><b>房仲委託案件回報系統，助您成為一個擁有科技工具的優質房仲。</b></p>
+  <p>服務專線：<a href="tel:0976566060">0976566060</a><br>網頁設計製作：資管系房仲</p>`;
+        return card
+          ? `<section class="about"><h2>關於本站</h2><p><b>歡迎來到房仲委託案件回報系統</b></p>${body}</section>`
+          : body;
+      }
+      function showAbout() {
+        $("#dform").onsubmit = (e) => e.preventDefault();
+        $("#dform").innerHTML =
+          `<h3>歡迎來到房仲委託案件回報系統</h3><div class="about" style="margin:0">${aboutHTML(false)}</div><div class="row"><button type="button" class="btn" onclick="$('#dlg').close()">關閉</button></div>`;
+        $("#dlg").showModal();
+      }
       function showAuth(msg) {
         $("#foot").textContent = "";
         $("#app").innerHTML = `<section class="auth"><h2>房仲登入／註冊</h2>
   <label>Email<input id="em" type="email" autocomplete="email"></label>
   <label>密碼（至少 6 碼）<input id="pw" type="password" autocomplete="current-password"></label>
   <p class="err" id="aerr">${esc(msg || "")}</p>
-  <div class="row" style="justify-content:flex-start"><button class="btn" onclick="auth('in')">登入</button><button class="btn ghost" onclick="auth('up')">註冊新帳號</button></div></section>`;
+  <div class="row" style="justify-content:flex-start"><button class="btn" onclick="auth('in')">登入</button><button class="btn ghost" onclick="auth('up')">註冊新帳號</button></div></section>${aboutHTML(true)}`;
       }
       async function auth(k) {
         const email = $("#em").value.trim(),

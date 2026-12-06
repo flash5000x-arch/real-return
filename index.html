@@ -1,0 +1,990 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>委託案件銷售追蹤專頁</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.111.0/dist/umd/supabase.js"></script>
+    <!-- 樣式區：深藍商務風，顏色集中在 :root 方便調整 -->
+    <style>
+      :root {
+        --navy: #0f2a4a;
+        --navy2: #1d4373;
+        --acc: #c9a24a;
+        --bg: #f2f5f9;
+        --card: #fff;
+        --tx: #1b2430;
+        --mut: #6b7788;
+        --line: #dde4ee;
+        --red: #c0392b;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+        background: var(--bg);
+        color: var(--tx);
+        line-height: 1.6;
+      }
+      header {
+        background: var(--navy);
+        color: #fff;
+        padding: 12px 16px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      header h1 {
+        font-size: 18px;
+        margin: 0;
+      }
+      .bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      select,
+      input,
+      textarea {
+        font: inherit;
+        padding: 8px 10px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        width: 100%;
+        background: #fff;
+      }
+      header select {
+        width: auto;
+        max-width: 220px;
+      }
+      .btn {
+        font: inherit;
+        background: var(--navy2);
+        color: #fff;
+        border: 0;
+        border-radius: 8px;
+        padding: 8px 14px;
+        min-height: 44px;
+        cursor: pointer;
+      }
+      .btn:hover {
+        background: var(--navy);
+      }
+      .btn.acc {
+        background: var(--acc);
+        color: #1b1b1b;
+      }
+      .btn.ghost {
+        background: #fff;
+        color: var(--navy2);
+        border: 1px solid var(--navy2);
+      }
+      .btn.sm {
+        min-height: 36px;
+        padding: 4px 10px;
+        font-size: 14px;
+      }
+      .btn.del {
+        background: #fff;
+        color: var(--red);
+        border: 1px solid var(--red);
+      }
+      main {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 16px;
+      }
+      section {
+        background: var(--card);
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 16px;
+        box-shadow: 0 1px 4px rgba(15, 42, 74, 0.08);
+      }
+      h2 {
+        font-size: 17px;
+        margin: 0 0 12px;
+        color: var(--navy);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        border-left: 4px solid var(--acc);
+        padding-left: 10px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 10px;
+      }
+      .kv {
+        background: var(--bg);
+        border-radius: 8px;
+        padding: 8px 12px;
+      }
+      .kv small {
+        color: var(--mut);
+        display: block;
+      }
+      .kv b {
+        font-size: 16px;
+      }
+      .stat {
+        background: var(--navy);
+        color: #fff;
+        border-radius: 10px;
+        padding: 12px;
+        text-align: center;
+      }
+      .stat b {
+        display: block;
+        font-size: 28px;
+        color: var(--acc);
+      }
+      .item {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 12px;
+        margin-bottom: 10px;
+      }
+      .item .top {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .tag {
+        background: var(--navy2);
+        color: #fff;
+        border-radius: 99px;
+        padding: 1px 10px;
+        font-size: 12px;
+        margin-right: 6px;
+      }
+      .mut {
+        color: var(--mut);
+        font-size: 13px;
+      }
+      .num {
+        display: flex;
+        gap: 18px;
+        flex-wrap: wrap;
+        margin: 6px 0;
+      }
+      .num b {
+        font-size: 20px;
+        color: var(--navy2);
+      }
+      .meter {
+        height: 8px;
+        background: var(--line);
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .meter i {
+        display: block;
+        height: 100%;
+        background: var(--acc);
+      }
+      .stars {
+        color: var(--acc);
+        letter-spacing: 2px;
+      }
+      .empty {
+        text-align: center;
+        color: var(--mut);
+        padding: 20px;
+      }
+      a {
+        color: var(--navy2);
+      }
+      footer {
+        text-align: center;
+        color: var(--mut);
+        font-size: 13px;
+        padding: 10px 16px 30px;
+      }
+      dialog {
+        border: 0;
+        border-radius: 12px;
+        padding: 18px;
+        width: min(460px, 94vw);
+      }
+      dialog::backdrop {
+        background: rgba(0, 0, 0, 0.45);
+      }
+      dialog label {
+        display: block;
+        margin-bottom: 10px;
+        font-size: 14px;
+      }
+      dialog h3 {
+        margin: 0 0 12px;
+        color: var(--navy);
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+      }
+      .rq {
+        color: var(--red);
+      }
+      .err {
+        color: var(--red);
+        min-height: 20px;
+        margin: 0 0 6px;
+        font-size: 14px;
+      }
+      #toast {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--navy);
+        color: #fff;
+        padding: 10px 18px;
+        border-radius: 8px;
+        opacity: 0;
+        transition: 0.3s;
+        pointer-events: none;
+        z-index: 9;
+      }
+      #toast.on {
+        opacity: 1;
+      }
+      /* 屋主檢視模式：隱藏所有編輯功能 */
+      body.owner .edit {
+        display: none !important;
+      }
+      body:not(.owner) .own {
+        display: none !important;
+      }
+      .msg {
+        background: var(--bg);
+        border-left: 4px solid var(--line);
+      }
+      .msg.new {
+        border-left-color: var(--acc);
+        background: #fff8e6;
+      }
+      .badge {
+        background: var(--red);
+        color: #fff;
+        border-radius: 99px;
+        padding: 0 9px;
+        font-size: 13px;
+        margin-left: 6px;
+      }
+      .own textarea {
+        margin-bottom: 8px;
+      }
+      body.anon header .bar,
+      body.anon footer .edit {
+        display: none !important;
+      }
+      .auth {
+        max-width: 380px;
+        margin: 30px auto;
+      }
+      .auth label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 14px;
+      }
+      @media (max-width: 560px) {
+        header h1 {
+          font-size: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>🏠 委託案件銷售追蹤</h1>
+      <div class="bar">
+        <select
+          id="sel"
+          class="edit"
+          onchange="pick(this.value)"
+          aria-label="切換案件"
+        ></select>
+        <button class="btn acc edit" onclick="newCase()">＋ 新增案件</button>
+        <button class="btn ghost" id="modeBtn" onclick="toggleMode()">
+          切換為屋主檢視
+        </button>
+      </div>
+    </header>
+
+    <!-- 主要內容區：由 render() 依資料產生 -->
+    <main id="app"></main>
+
+    <footer>
+      <div class="edit bar" style="justify-content: center; margin-bottom: 8px">
+        <button class="btn ghost sm" onclick="exportData()">
+          匯出備份 (JSON)
+        </button>
+        <button class="btn ghost sm" onclick="sb.auth.signOut()">登出</button>
+      </div>
+      <div id="foot"></div>
+    </footer>
+
+    <dialog id="dlg"><form id="dform"></form></dialog>
+    <div id="toast"></div>
+
+    <script>
+      /* ===== 資料與工具 ===== */
+      /* ★ 設定區：到 Supabase 專案 Project Settings → API，複製這兩個值貼在下面 ★ */
+      const SUPABASE_URL = "https://iwoxnuejtazeixdfssxt.supabase.co";
+      const SUPABASE_KEY = "sb_publishable__0pEOe-sAsLhK4DIuW3RZg_2B6us9oV";
+      const $ = (s) => document.querySelector(s);
+      let OWNER = false,
+        SHARE = null,
+        user = null,
+        sb,
+        S = { cases: [], cur: null };
+
+      /* 房仲編輯後，把整個案件（不含留言）存回雲端 */
+      async function save() {
+        const c = cur();
+        if (!c || SHARE) return;
+        const { id, token, messages, ...d } = c;
+        const { error } = await sb
+          .from("cases")
+          .update({ data: d })
+          .eq("id", id);
+        if (error) toast("雲端儲存失敗：" + error.message);
+      }
+      const uid = () =>
+        Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const esc = (v) =>
+        String(v == null ? "" : v).replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      const today = () =>
+        new Date(Date.now() - new Date().getTimezoneOffset() * 6e4)
+          .toISOString()
+          .slice(0, 10);
+      const cur = () => S.cases.find((c) => c.id === S.cur) || null;
+      const byDate = (a) => [...a].sort((x, y) => (x.d < y.d ? -1 : 1));
+      function toast(m) {
+        const t = $("#toast");
+        t.textContent = m;
+        t.classList.add("on");
+        clearTimeout(toast.t);
+        toast.t = setTimeout(() => t.classList.remove("on"), 2200);
+      }
+      function latest(ch) {
+        const s = byDate(ch.snaps || []);
+        return s[s.length - 1] || { views: 0, inq: 0 };
+      }
+
+      /* ===== 通用表單視窗（含防呆驗證） ===== */
+      function form(title, fields, init, cb) {
+        const d = $("#dlg"),
+          f = $("#dform");
+        f.innerHTML =
+          `<h3>${title}</h3>` +
+          fields
+            .map((x) => {
+              const v =
+                init && init[x.k] != null
+                  ? init[x.k]
+                  : x.def != null
+                    ? x.def
+                    : "";
+              let inp;
+              if (x.t === "select")
+                inp = `<select name="${x.k}">${x.o.map((o) => `<option ${String(o) === String(v) ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
+              else if (x.t === "textarea")
+                inp = `<textarea name="${x.k}" rows="3" maxlength="500">${esc(v)}</textarea>`;
+              else
+                inp = `<input name="${x.k}" type="${x.t === "number" ? "number" : x.t === "date" ? "date" : "text"}" ${x.t === "number" ? 'min="0" step="any"' : ""} maxlength="150" value="${esc(v)}" ${x.p ? `placeholder="${esc(x.p)}"` : ""}>`;
+              return `<label>${x.l}${x.r ? ' <b class="rq">*</b>' : ""}${inp}</label>`;
+            })
+            .join("") +
+          `<p id="ferr" class="err"></p><div class="row"><button type="button" class="btn ghost" onclick="$('#dlg').close()">取消</button><button class="btn">儲存</button></div>`;
+        const err = (m) => {
+          $("#ferr").textContent = m;
+          return false;
+        };
+        f.onsubmit = (e) => {
+          e.preventDefault();
+          const o = {};
+          for (const x of fields) {
+            let v = f.elements[x.k].value.trim();
+            if (x.r && !v) return err(`請填寫「${x.l}」`);
+            if (x.t === "number" && v !== "") {
+              const n = Number(v);
+              if (!isFinite(n) || n < 0)
+                return err(`「${x.l}」請輸入 0 以上的數字`);
+              v = n;
+            }
+            if (x.t === "url" && v && !/^https?:\/\//i.test(v))
+              return err("連結請以 http:// 或 https:// 開頭");
+            o[x.k] = v;
+          }
+          cb(o);
+          d.close();
+        };
+        d.showModal();
+      }
+
+      /* ===== 欄位定義 ===== */
+      const F_CASE = [
+        { k: "owner", l: "屋主稱呼", t: "text", r: 1, p: "例：王先生" },
+        { k: "addr", l: "物件地址", t: "text", r: 1 },
+        { k: "price", l: "開價（萬元）", t: "number", r: 1 },
+        { k: "ping", l: "坪數", t: "number" },
+        { k: "age", l: "屋齡（年）", t: "number" },
+        { k: "floor", l: "樓層", t: "text", p: "例：5樓／共12樓" },
+        {
+          k: "period",
+          l: "委託期間",
+          t: "text",
+          p: "例：2026/12/01～2027/02/28",
+        },
+        { k: "agent", l: "房仲姓名", t: "text" },
+        { k: "contact", l: "聯絡方式", t: "text" },
+      ];
+      const F_CH = [
+        {
+          k: "type",
+          l: "管道類型",
+          t: "select",
+          o: ["線上刊登", "現場廣告", "其他"],
+        },
+        {
+          k: "name",
+          l: "管道名稱",
+          t: "text",
+          r: 1,
+          p: "例：591、樂屋網、帆布、DM",
+        },
+        { k: "url", l: "刊登連結（線上管道可填）", t: "url", p: "https://..." },
+        { k: "date", l: "刊登／設置日期", t: "date", def: today() },
+        { k: "note", l: "備註（位置、方案等）", t: "text" },
+      ];
+      const F_SNAP = [
+        { k: "d", l: "記錄日期", t: "date", r: 1, def: today() },
+        { k: "views", l: "瀏覽／曝光數（累計）", t: "number", r: 1 },
+        { k: "inq", l: "詢問／來電數（累計）", t: "number", r: 1 },
+      ];
+      const F_VISIT = [
+        { k: "date", l: "看屋日期", t: "date", r: 1, def: today() },
+        {
+          k: "buyer",
+          l: "買方代號",
+          t: "text",
+          r: 1,
+          p: "例：A01（建議不填真實姓名）",
+        },
+        {
+          k: "way",
+          l: "看屋方式",
+          t: "select",
+          o: ["預約看屋", "自行來訪", "帶看第二次", "其他"],
+        },
+        { k: "note", l: "備註", t: "textarea" },
+      ];
+      const F_FB = [
+        { k: "date", l: "回饋日期", t: "date", r: 1, def: today() },
+        { k: "buyer", l: "買方代號", t: "text", r: 1 },
+        {
+          k: "stars",
+          l: "滿意度（1～5 顆星）",
+          t: "select",
+          o: [5, 4, 3, 2, 1],
+          def: 3,
+        },
+        { k: "like", l: "喜歡的地方", t: "textarea" },
+        { k: "concern", l: "顧慮或缺點", t: "textarea" },
+        {
+          k: "intent",
+          l: "出價意願",
+          t: "select",
+          o: ["無意願", "考慮中", "有興趣", "想出價"],
+          def: "考慮中",
+        },
+      ];
+
+      /* ===== 新增、修改、刪除動作 ===== */
+      function newCase() {
+        form("新增委託案件", F_CASE, null, async (o) => {
+          const d = { ...o, channels: [], visits: [], feedback: [] };
+          const { data, error } = await sb
+            .from("cases")
+            .insert({ data: d })
+            .select("id,token")
+            .single();
+          if (error) {
+            toast("新增失敗：" + error.message);
+            return;
+          }
+          const c = { ...d, id: data.id, token: data.token, messages: [] };
+          S.cases.push(c);
+          S.cur = c.id;
+          render();
+          toast("已新增案件，可按「複製屋主網址」");
+        });
+      }
+      function editCase() {
+        const c = cur();
+        form("編輯物件資訊", F_CASE, c, (o) => {
+          Object.assign(c, o);
+          save();
+          render();
+        });
+      }
+      function delCase() {
+        const c = cur();
+        if (!confirm(`確定要刪除「${c.addr}」整個案件嗎？此動作無法復原。`))
+          return;
+        sb.from("cases")
+          .delete()
+          .eq("id", c.id)
+          .then(({ error }) => {
+            if (error) toast("刪除失敗：" + error.message);
+          });
+        S.cases = S.cases.filter((x) => x.id !== c.id);
+        S.cur = S.cases[0] ? S.cases[0].id : null;
+        render();
+      }
+      function pick(id) {
+        S.cur = id;
+        render();
+      }
+      function addCh() {
+        const c = cur();
+        form("新增廣告管道", F_CH, null, (o) => {
+          c.channels.push({ id: uid(), ...o, snaps: [] });
+          save();
+          render();
+        });
+      }
+      function addSnap(id) {
+        const c = cur(),
+          ch = c.channels.find((x) => x.id === id);
+        form(`更新數據：${ch.name}`, F_SNAP, null, (o) => {
+          ch.snaps.push(o);
+          save();
+          render();
+          toast("數據已更新");
+        });
+      }
+      function addVisit() {
+        const c = cur();
+        form("新增看屋紀錄", F_VISIT, null, (o) => {
+          c.visits.push({ id: uid(), ...o });
+          save();
+          render();
+        });
+      }
+      function addFb() {
+        const c = cur();
+        form("新增買方意見回饋", F_FB, null, (o) => {
+          o.stars = Number(o.stars);
+          c.feedback.push({ id: uid(), ...o });
+          save();
+          render();
+        });
+      }
+      function del(kind, id) {
+        if (!confirm("確定要刪除這筆資料嗎？")) return;
+        const c = cur();
+        c[kind] = c[kind].filter((x) => x.id !== id);
+        if (kind === "messages")
+          sb.from("messages")
+            .delete()
+            .eq("id", id)
+            .then(({ error }) => {
+              if (error) toast("刪除失敗");
+            });
+        else save();
+        render();
+      }
+
+      /* ===== 屋主留言 ===== */
+      async function sendMsg() {
+        const v = $("#msgTxt").value.trim();
+        if (!v) {
+          toast("請先輸入想對房仲說的話");
+          return;
+        }
+        if (v.length > 500) {
+          toast("留言請在 500 字以內");
+          return;
+        }
+        if (!SHARE) {
+          toast("這是預覽畫面，屋主打開專屬網址才能留言");
+          return;
+        }
+        const { error } = await sb.rpc("send_message", {
+          p_token: SHARE,
+          p_text: v,
+        });
+        if (error) {
+          toast("送出失敗，請稍後再試");
+          return;
+        }
+        await loadShared();
+        toast("留言已送出，房仲會看到");
+      }
+      function copyMsg() {
+        const v = $("#msgTxt").value.trim();
+        if (!v) {
+          toast("請先輸入留言內容");
+          return;
+        }
+        if (navigator.clipboard)
+          navigator.clipboard.writeText(v).then(
+            () => toast("已複製，可貼到 LINE 傳給房仲"),
+            () => toast("複製失敗，請手動選取文字"),
+          );
+        else toast("此瀏覽器不支援一鍵複製，請手動選取文字");
+      }
+      async function readMsg(id) {
+        const m = cur().messages.find((x) => x.id === id);
+        if (!m) return;
+        m.read = !m.read;
+        render();
+        await sb.from("messages").update({ read: m.read }).eq("id", id);
+      }
+
+      /* ===== 匯出入備份 ===== */
+      function exportData() {
+        const b = new Blob([JSON.stringify(S, null, 2)], {
+          type: "application/json",
+        });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(b);
+        a.download = `案件備份_${today()}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        toast("已匯出備份檔");
+      }
+      function importData(inp) {
+        const f = inp.files[0];
+        inp.value = "";
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const d = JSON.parse(r.result);
+            if (!d || !Array.isArray(d.cases)) throw 0;
+            if (
+              !confirm(
+                `備份檔含 ${d.cases.length} 個案件，匯入會覆蓋目前所有資料，確定嗎？`,
+              )
+            )
+              return;
+            S = {
+              cases: d.cases,
+              cur: d.cur || (d.cases[0] && d.cases[0].id) || null,
+            };
+            save();
+            render();
+            toast("匯入成功");
+          } catch (e) {
+            alert("這不是正確的備份檔，請確認檔案。");
+          }
+        };
+        r.readAsText(f);
+      }
+
+      /* ===== 模式切換 ===== */
+      function toggleMode() {
+        OWNER = !OWNER;
+        document.body.classList.toggle("owner", OWNER);
+        $("#modeBtn").textContent = OWNER ? "返回房仲編輯" : "切換為屋主檢視";
+        render();
+      }
+
+      /* ===== 畫面繪製 ===== */
+      function spark(snaps) {
+        const s = byDate(snaps);
+        if (s.length < 2)
+          return '<span class="mut">再更新一次數據即可顯示趨勢線</span>';
+        const w = 220,
+          h = 44,
+          mx = Math.max(...s.map((x) => x.views), 1);
+        const p = s.map((x, i) => [
+          4 + (i * (w - 8)) / (s.length - 1),
+          h - 4 - (x.views / mx) * (h - 8),
+        ]);
+        return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="瀏覽數趨勢"><polyline fill="none" stroke="#1d4373" stroke-width="2" points="${p.map((q) => q[0].toFixed(1) + "," + q[1].toFixed(1)).join(" ")}"/>${p.map((q) => `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="3" fill="#c9a24a"/>`).join("")}</svg> <span class="mut">${s[0].d} → ${s[s.length - 1].d}</span>`;
+      }
+      const stars = (n) =>
+        '<span class="stars">' + "★".repeat(n) + "☆".repeat(5 - n) + "</span>";
+      const kv = (l, v) =>
+        v !== "" && v != null
+          ? `<div class="kv"><small>${l}</small><b>${esc(v)}</b></div>`
+          : "";
+
+      function render() {
+        const sel = $("#sel");
+        sel.innerHTML = S.cases
+          .map(
+            (c) =>
+              `<option value="${c.id}" ${c.id === S.cur ? "selected" : ""}>${esc(c.addr)}</option>`,
+          )
+          .join("");
+        const app = $("#app"),
+          c = cur();
+        if (!c) {
+          app.innerHTML = `<section class="empty"><p style="font-size:18px">還沒有任何案件</p><p>接到委託後，按下「新增案件」開始記錄吧！</p><button class="btn acc edit" onclick="newCase()">＋ 新增案件</button></section>`;
+          $("#foot").textContent = "";
+          return;
+        }
+
+        const views = c.channels.reduce((n, ch) => n + latest(ch).views, 0);
+        const inq = c.channels.reduce((n, ch) => n + latest(ch).inq, 0);
+        const avg = c.feedback.length
+          ? (
+              c.feedback.reduce((n, f) => n + f.stars, 0) / c.feedback.length
+            ).toFixed(1)
+          : "－";
+        const mx = Math.max(...c.channels.map((ch) => latest(ch).views), 1);
+        const msgs = [...(c.messages || [])].sort((a, b) =>
+          a.t < b.t ? 1 : -1,
+        );
+        const unread = msgs.filter((m) => !m.read).length;
+
+        app.innerHTML = `
+  <section>
+    <h2>${OWNER ? `${esc(c.owner)}，您好！以下是目前的銷售情況` : "物件基本資訊"}
+      <span class="edit"><button class="btn acc sm" onclick="copyLink()">複製屋主網址</button> <button class="btn ghost sm" onclick="editCase()">編輯</button> <button class="btn del sm" onclick="delCase()">刪除案件</button></span></h2>
+    <div class="grid">${kv("物件地址", c.addr)}${kv("開價", c.price + " 萬元")}${kv("坪數", c.ping !== "" && c.ping != null ? c.ping + " 坪" : "")}${kv("屋齡", c.age !== "" && c.age != null ? c.age + " 年" : "")}${kv("樓層", c.floor)}${kv("委託期間", c.period)}${kv("屋主", c.owner)}</div>
+  </section>
+
+  <section>
+    <h2>銷售成果總覽</h2>
+    <div class="grid">
+      <div class="stat">總瀏覽／曝光<b>${views}</b></div>
+      <div class="stat">總詢問／來電<b>${inq}</b></div>
+      <div class="stat">看屋組數<b>${c.visits.length}</b></div>
+      <div class="stat">平均滿意度<b>${avg}</b></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>廣告管道與成效<span class="edit"><button class="btn sm" onclick="addCh()">＋ 新增管道</button></span></h2>
+    ${
+      c.channels.length
+        ? c.channels
+            .map((ch) => {
+              const l = latest(ch);
+              return `
+    <div class="item">
+      <div class="top"><div><span class="tag">${esc(ch.type)}</span><b>${esc(ch.name)}</b>
+        ${ch.url ? ` <a href="${esc(ch.url)}" target="_blank" rel="noopener noreferrer">開啟連結 ↗</a>` : ""}</div>
+        <span class="edit"><button class="btn sm" onclick="addSnap('${ch.id}')">更新數據</button> <button class="btn del sm" onclick="del('channels','${ch.id}')">刪除</button></span></div>
+      <div class="mut">${esc(ch.date || "")} ${esc(ch.note || "")}</div>
+      <div class="num"><div>瀏覽／曝光 <b>${l.views}</b></div><div>詢問／來電 <b>${l.inq}</b></div></div>
+      <div class="meter"><i style="width:${((l.views / mx) * 100).toFixed(0)}%"></i></div>
+      <div style="margin-top:6px">${spark(ch.snaps || [])}</div>
+    </div>`;
+            })
+            .join("")
+        : '<div class="empty">尚未新增廣告管道</div>'
+    }
+  </section>
+
+  <section>
+    <h2>買方看屋紀錄<span class="edit"><button class="btn sm" onclick="addVisit()">＋ 新增看屋</button></span></h2>
+    ${
+      c.visits.length
+        ? byDate(c.visits.map((v) => ({ ...v, d: v.date })))
+            .reverse()
+            .map(
+              (v) => `
+    <div class="item"><div class="top"><div><span class="tag">${esc(v.way)}</span><b>${esc(v.buyer)}</b> <span class="mut">${esc(v.date)}</span></div>
+      <button class="btn del sm edit" onclick="del('visits','${v.id}')">刪除</button></div>
+      ${v.note ? `<div>${esc(v.note)}</div>` : ""}</div>`,
+            )
+            .join("")
+        : '<div class="empty">尚未有看屋紀錄</div>'
+    }
+  </section>
+
+  <section>
+    <h2>買方意見回饋<span class="edit"><button class="btn sm" onclick="addFb()">＋ 新增回饋</button></span></h2>
+    ${
+      c.feedback.length
+        ? byDate(c.feedback.map((f) => ({ ...f, d: f.date })))
+            .reverse()
+            .map(
+              (f) => `
+    <div class="item"><div class="top"><div><b>${esc(f.buyer)}</b> ${stars(f.stars)} <span class="tag">${esc(f.intent)}</span> <span class="mut">${esc(f.date)}</span></div>
+      <button class="btn del sm edit" onclick="del('feedback','${f.id}')">刪除</button></div>
+      ${f.like ? `<div>👍 ${esc(f.like)}</div>` : ""}${f.concern ? `<div>⚠️ ${esc(f.concern)}</div>` : ""}</div>`,
+            )
+            .join("")
+        : '<div class="empty">尚未有意見回饋</div>'
+    }
+  </section>
+
+  <section>
+    <h2>${OWNER ? "給房仲的留言" : "屋主留言"}${!OWNER && unread ? `<span class="badge">${unread} 則未讀</span>` : ""}</h2>
+    <div class="own">
+      <textarea id="msgTxt" rows="3" maxlength="500" placeholder="有任何想法、問題或想調整的地方，請在這裡留言給房仲（500 字內）"></textarea>
+      <div class="row" style="justify-content:flex-start;flex-wrap:wrap">
+        <button class="btn" onclick="sendMsg()">送出留言</button>
+        <button class="btn ghost" onclick="copyMsg()">複製留言（可貼到 LINE）</button>
+      </div>
+    </div>
+    ${
+      msgs.length
+        ? msgs
+            .map(
+              (m) => `
+    <div class="item msg ${m.read ? "" : "new"}" style="margin-top:10px"><div class="top">
+      <div><b>${esc(c.owner)}</b> <span class="mut">${esc(new Date(m.t).toLocaleString("zh-TW", { hour12: false }))}</span> <span class="tag" style="background:${m.read ? "#6b7788" : "#c9a24a;color:#1b1b1b"}">${m.read ? "房仲已讀" : "房仲尚未讀"}</span></div>
+      <span class="edit"><button class="btn ghost sm" onclick="readMsg('${m.id}')">${m.read ? "標為未讀" : "標為已讀"}</button> <button class="btn del sm" onclick="del('messages','${m.id}')">刪除</button></span></div>
+      <div style="white-space:pre-wrap">${esc(m.text)}</div></div>`,
+            )
+            .join("")
+        : '<div class="empty" style="padding:12px">還沒有留言</div>'
+    }
+  </section>`;
+
+        $("#foot").textContent = [c.agent && `承辦房仲：${c.agent}`, c.contact]
+          .filter(Boolean)
+          .join("　｜　");
+      }
+
+      /* ===== 雲端：登入、讀取、屋主專屬網址 ===== */
+      function copyLink() {
+        const u = location.href.split("#")[0] + "#s=" + cur().token;
+        if (navigator.clipboard)
+          navigator.clipboard.writeText(u).then(
+            () => toast("已複製屋主專屬網址，直接傳給屋主"),
+            () => prompt("請手動複製：", u),
+          );
+        else prompt("請手動複製：", u);
+      }
+      async function loadCases() {
+        const { data: cs, error } = await sb
+          .from("cases")
+          .select("id,token,data")
+          .order("created_at");
+        if (error) {
+          toast("讀取失敗：" + error.message);
+          return;
+        }
+        const { data: ms } = await sb
+          .from("messages")
+          .select("id,case_id,text,read,created_at")
+          .order("created_at");
+        S.cases = cs.map((r) => ({
+          ...r.data,
+          id: r.id,
+          token: r.token,
+          messages: (ms || [])
+            .filter((m) => m.case_id === r.id)
+            .map((m) => ({
+              id: m.id,
+              t: m.created_at,
+              text: m.text,
+              read: m.read,
+            })),
+        }));
+        if (!S.cases.find((c) => c.id === S.cur))
+          S.cur = S.cases[0] ? S.cases[0].id : null;
+      }
+      async function loadShared() {
+        const { data, error } = await sb.rpc("get_shared", { p_token: SHARE });
+        if (error || !data) {
+          $("#app").innerHTML =
+            '<section class="empty">這個連結無效或已停用，請向您的房仲確認。</section>';
+          return;
+        }
+        const c = { ...data.data, id: "shared", messages: data.messages || [] };
+        S = { cases: [c], cur: "shared" };
+        render();
+      }
+      function showAuth(msg) {
+        $("#foot").textContent = "";
+        $("#app").innerHTML = `<section class="auth"><h2>房仲登入／註冊</h2>
+  <label>Email<input id="em" type="email" autocomplete="email"></label>
+  <label>密碼（至少 6 碼）<input id="pw" type="password" autocomplete="current-password"></label>
+  <p class="err" id="aerr">${esc(msg || "")}</p>
+  <div class="row" style="justify-content:flex-start"><button class="btn" onclick="auth('in')">登入</button><button class="btn ghost" onclick="auth('up')">註冊新帳號</button></div></section>`;
+      }
+      async function auth(k) {
+        const email = $("#em").value.trim(),
+          password = $("#pw").value;
+        if (!email || password.length < 6) {
+          $("#aerr").textContent = "請輸入 Email 與至少 6 碼的密碼";
+          return;
+        }
+        const r =
+          k === "in"
+            ? await sb.auth.signInWithPassword({ email, password })
+            : await sb.auth.signUp({ email, password });
+        if (r.error) {
+          $("#aerr").textContent = r.error.message;
+          return;
+        }
+        if (k === "up" && !r.data.session)
+          $("#aerr").textContent = "註冊成功！請到信箱點擊驗證信後，回來登入。";
+      }
+      async function start() {
+        document.body.classList.toggle("anon", !user);
+        if (!user) {
+          S = { cases: [], cur: null };
+          showAuth();
+          return;
+        }
+        await loadCases();
+        render();
+      }
+      async function boot() {
+        if (SUPABASE_URL.startsWith("貼上")) {
+          document.body.classList.add("anon");
+          $("#app").innerHTML =
+            '<section class="empty">請先在程式碼最上方的「設定區」，填入 Supabase 的 Project URL 與 anon public key。</section>';
+          return;
+        }
+        sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        const m = location.hash.match(/^#s=([\w-]{10,})/);
+        if (m) {
+          /* 屋主專屬網址：不需登入，唯讀 */
+          SHARE = m[1];
+          OWNER = true;
+          document.body.classList.add("owner");
+          $("#modeBtn").style.display = "none";
+          await loadShared();
+          return;
+        }
+        let last;
+        sb.auth.onAuthStateChange((ev, sess) => {
+          const u = sess ? sess.user : null;
+          if ((u && u.id) === last) return;
+          last = u && u.id;
+          user = u;
+          start();
+        });
+        window.addEventListener("focus", () => {
+          if (user && !SHARE) loadCases().then(render);
+        });
+      }
+      boot();
+    </script>
+  </body>
+</html>
